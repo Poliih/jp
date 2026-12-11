@@ -5,7 +5,7 @@ const DATA_INICIO = new Date('2026-11-06T20:00:00')
 const DATA_REENCONTRO = new Date('2026-12-20T23:30:00')
 const DE = 'Poliana'
 const PARA = 'Meu amorzinho'
-// const MENSAGEM = 'Cada segundo aqui é um segundo a mais escolhendo você.'
+const MENSAGEM = 'Entre 214.211.951 pessoas, você foi a minha escolha. E, se o mundo me desse infinitas chances de recomeçar, eu escolheria encontrar você em todas elas.'
 
 const agora = ref(new Date())
 let timer
