@@ -243,10 +243,11 @@ body {
 .unidades span { font-size: 0.9rem; color: var(--suave); }
 
 .mensagem {
-  margin: 2rem 0;
+  margin: 2rem auto;
   font-size: 1.2rem;
-  line-height: 1.6;
-  max-width: 32ch;
+  line-height: 1.8;
+  max-width: 38ch;
+  text-align: center;
 }
 
 .reencontro {
