@@ -1,86 +1,308 @@
 <script setup>
-const appName = "CYBER_CORE"
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+
+const DATA_INICIO = new Date('2026-11-06T20:00:00')
+const DATA_REENCONTRO = new Date('2026-12-20T23:30:00')
+const DE = 'Poliana'
+const PARA = 'Meu amorzinho'
+// const MENSAGEM = 'Cada segundo aqui é um segundo a mais escolhendo você.'
+
+const agora = ref(new Date())
+let timer
+onMounted(() => { timer = setInterval(() => (agora.value = new Date()), 1000) })
+onUnmounted(() => clearInterval(timer))
+
+const tempo = computed(() => {
+  const ini = DATA_INICIO
+  const fim = agora.value
+  let anos = fim.getFullYear() - ini.getFullYear()
+  let meses = fim.getMonth() - ini.getMonth()
+  let dias = fim.getDate() - ini.getDate()
+  let horas = fim.getHours() - ini.getHours()
+  let minutos = fim.getMinutes() - ini.getMinutes()
+  let segundos = fim.getSeconds() - ini.getSeconds()
+
+  if (segundos < 0) { segundos += 60; minutos-- }
+  if (minutos < 0) { minutos += 60; horas-- }
+  if (horas < 0) { horas += 24; dias-- }
+  if (dias < 0) { dias += new Date(fim.getFullYear(), fim.getMonth(), 0).getDate(); meses-- }
+  if (meses < 0) { meses += 12; anos-- }
+
+  return [
+    { valor: anos, um: 'ano', varios: 'anos' },
+    { valor: meses, um: 'mês', varios: 'meses' },
+    { valor: dias, um: 'dia', varios: 'dias' },
+    { valor: horas, um: 'hora', varios: 'horas' },
+    { valor: minutos, um: 'minuto', varios: 'minutos' },
+    { valor: segundos, um: 'segundo', varios: 'segundos' },
+  ]
+})
+
+const totalDias = computed(() => {
+  const inicio = new Date(
+    DATA_INICIO.getFullYear(),
+    DATA_INICIO.getMonth(),
+    DATA_INICIO.getDate()
+  )
+  const hoje = new Date(
+    agora.value.getFullYear(),
+    agora.value.getMonth(),
+    agora.value.getDate()
+  )
+
+  return Math.floor((hoje - inicio) / 86400000).toLocaleString('pt-BR')
+})
+const desde = DATA_INICIO.toLocaleDateString('pt-BR', {
+  day: 'numeric', month: 'long', year: 'numeric',
+})
+
+const proximoMesversario = computed(() => {
+  const hoje = agora.value
+
+  const alvo = new Date(
+    hoje.getFullYear(),
+    hoje.getMonth(),
+    DATA_INICIO.getDate(),
+    DATA_INICIO.getHours(),
+    DATA_INICIO.getMinutes()
+  )
+
+  if (alvo <= hoje) {
+    alvo.setMonth(alvo.getMonth() + 1)
+  }
+
+  const faltam = Math.ceil(
+    (alvo - hoje) / 86400000
+  )
+
+  return faltam === 1
+    ? 'Amanhã é nosso mêsversário'
+    : `Faltam ${faltam} dias pro próximo mêsversário`
+})
+
+const faltaParaVer = computed(() => {
+  const diferenca = DATA_REENCONTRO - agora.value
+
+  if (diferenca <= 0) {
+    return null
+  }
+
+  const totalSegundos = Math.floor(diferenca / 1000)
+
+  const dias = Math.floor(totalSegundos / 86400)
+  const horas = Math.floor((totalSegundos % 86400) / 3600)
+  const minutos = Math.floor((totalSegundos % 3600) / 60)
+  const segundos = totalSegundos % 60
+
+  return [
+    { valor: dias, nome: 'dias' },
+    { valor: horas, nome: 'horas' },
+    { valor: minutos, nome: 'minutos' },
+    { valor: segundos, nome: 'segundos' },
+  ]
+})
+
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#05010d] bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px] flex items-center justify-center p-6 font-mono">
-    
-    <div class="relative group max-w-md w-full">
-      
-      <div class="absolute -inset-0.5 bg-gradient-to-r from-[#bc13fe] to-[#7a1cf2] rounded-2xl blur opacity-30 group-hover:opacity-100 transition duration-500 animate-pulse"></div>
-      
-      <div class="relative bg-[#0d0221]/90 backdrop-blur-2xl border border-[#bc13fe]/30 p-8 rounded-2xl shadow-[0_0_50px_-12px_rgba(188,19,254,0.5)] overflow-hidden">
-        
-        <div class="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_2px,3px_100%]"></div>
+  <main class="ceu">
+    <article class="carta">
+      <div class="selo" aria-hidden="true">♥</div>
 
-        <div class="flex flex-col items-center mb-8 relative z-10">
-          <div class="w-16 h-16 bg-[#1a0533] border-2 border-[#bc13fe] rounded-none rotate-45 flex items-center justify-center mb-6 shadow-[0_0_15px_#bc13fe]">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-[#bc13fe] -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </div>
-          
-          <h1 class="text-4xl font-black tracking-[0.2em] text-white uppercase italic italic-shadow">
-            {{ appName }}
-          </h1>
-          <div class="h-[2px] w-20 bg-[#bc13fe] mt-2 shadow-[0_0_10px_#bc13fe]"></div>
-          <p class="text-[#a855f7] mt-4 text-[10px] tracking-widest uppercase font-bold">
-            System Protocol: Active
-          </p>
-        </div>
+      <p class="para">Para {{ PARA }},</p>
 
-        <div class="space-y-6 relative z-10">
-          <div class="grid grid-cols-2 gap-4">
-            <div class="p-3 bg-[#1a0533]/50 border-l-4 border-[#bc13fe] group-hover:bg-[#bc13fe]/10 transition-all">
-              <span class="block text-[10px] text-gray-400 uppercase">Uptime</span>
-              <span class="text-[#f5d0fe] text-sm font-bold tracking-tighter">99.99%</span>
-            </div>
-            <div class="p-3 bg-[#1a0533]/50 border-l-4 border-[#7a1cf2] group-hover:bg-[#7a1cf2]/10 transition-all">
-              <span class="block text-[10px] text-gray-400 uppercase">Latency</span>
-              <span class="text-[#f5d0fe] text-sm font-bold tracking-tighter">12ms</span>
-            </div>
-          </div>
-          
-          <div class="relative h-4 bg-black/50 border border-[#bc13fe]/20 p-[2px]">
-            <div class="bg-gradient-to-r from-[#7a1cf2] to-[#bc13fe] h-full w-[70%] shadow-[0_0_15px_#bc13fe]"></div>
+      <h1 class="total">
+        <span class="numero">{{ totalDias }}</span>
+        <span class="legenda">dias juntos</span>
+      </h1>
+
+      <ul class="unidades">
+        <li v-for="u in tempo" :key="u.um">
+          <strong>{{ u.valor }}</strong>
+          <span>{{ u.valor === 1 ? u.um : u.varios }}</span>
+        </li>
+      </ul>
+
+      <p class="mensagem">{{ MENSAGEM }}</p>
+
+      <div class="reencontro">
+        <p class="reencontro-titulo">
+          {{ faltaParaVer ? 'Até finalmente estarmos juntinhos...' : 'Nosso reencontro chegou! ❤️' }}
+        </p>
+
+        <div v-if="faltaParaVer" class="contagem">
+          <div v-for="u in faltaParaVer" :key="u.nome">
+            <strong>{{ String(u.valor).padStart(2, '0') }}</strong>
+            <span>{{ u.nome }}</span>
           </div>
         </div>
 
-        <button class="relative w-full mt-10 group/btn">
-          <div class="absolute inset-0 bg-[#bc13fe] translate-x-1 translate-y-1"></div>
-          <div class="relative bg-white text-black font-black py-3 px-4 uppercase tracking-tighter transition-transform active:translate-x-0.5 active:translate-y-0.5">
-            Initialize_Access
-          </div>
-        </button>
+        <p v-else class="reencontro-chegou">
+          O tempo de espera acabou. Agora é hora de matar a saudade! ❤️
+        </p>
 
-        <div class="mt-8 flex justify-between items-center text-[9px] text-[#bc13fe]/60 uppercase tracking-widest font-bold">
-          <span>Encrypted_Connection</span>
-          <span class="animate-pulse">● Live</span>
-        </div>
+        <!-- <p class="data-reencontro">20 de dezembro, às 23h30</p> -->
       </div>
-    </div>
 
-  </div>
+      <footer class="rodape">
+        <p>Desde {{ desde }}</p>
+        <p>{{ proximoMesversario }}</p>
+        <p class="assinatura">com amor, {{ DE }}</p>
+      </footer>
+    </article>
+  </main>
 </template>
 
-<style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap');
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Young+Serif&display=swap');
 
-.font-mono {
-  font-family: 'Orbitron', sans-serif;
+:root {
+  --ceu: #cfe0ee;
+  --papel: #fdfaf4;
+  --tinta: #1f3a7a;
+  --selo: #c4243b;
+  --suave: #5a6b8c;
 }
 
-.italic-shadow {
-  text-shadow: 2px 2px #bc13fe, 4px 4px #000;
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font-family: 'Young Serif', Georgia, serif;
+  background: var(--ceu);
+  color: var(--tinta);
 }
 
-div {
-  animation: bootSequence 1s cubic-bezier(0.23, 1, 0.32, 1);
+.ceu {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
 }
 
-@keyframes bootSequence {
-  0% { opacity: 0; transform: scale(0.95) skewX(-10deg); filter: brightness(2); }
-  50% { opacity: 0.5; transform: skewX(5deg); }
-  100% { opacity: 1; transform: scale(1) skewX(0deg); filter: brightness(1); }
+.carta {
+  position: relative;
+  width: min(100%, 40rem);
+  background: var(--papel);
+  padding: 3rem clamp(1.5rem, 5vw, 3.5rem);
+  border: 10px solid transparent;
+  border-image: repeating-linear-gradient(
+    -45deg, var(--selo) 0 12px, var(--papel) 12px 20px, var(--tinta) 20px 32px, var(--papel) 32px 40px
+  ) 10;
+}
+
+.selo {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 3.5rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  color: var(--papel);
+  background: var(--selo);
+  outline: 3px dotted var(--selo);
+  outline-offset: 3px;
+  transform: rotate(6deg);
+}
+
+.para, .assinatura {
+  font-family: 'Caveat', cursive;
+  font-size: 1.9rem;
+}
+
+.total {
+  margin: 1.5rem 0 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.numero {
+  display: block;
+  font-size: clamp(4.5rem, 18vw, 8rem);
+  letter-spacing: -0.02em;
+}
+
+.legenda {
+  font-family: 'Caveat', cursive;
+  font-size: 2.2rem;
+  color: var(--selo);
+}
+
+.unidades {
+  list-style: none;
+  padding: 1.25rem 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 0.5rem;
+  border-block: 1px dashed var(--suave);
+}
+
+.unidades li { display: flex; flex-direction: column; }
+.unidades strong { font-size: 1.75rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.unidades span { font-size: 0.9rem; color: var(--suave); }
+
+.mensagem {
+  margin: 2rem 0;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  max-width: 32ch;
+}
+
+.reencontro {
+  margin: 2rem 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: #f7edf0;
+  border: 1px dashed #c4243b;
+}
+
+.reencontro-titulo {
+  font-family: 'Caveat', cursive;
+  font-size: 1.8rem;
+  color: var(--selo);
+  margin-bottom: 1.25rem;
+}
+
+.contagem {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.contagem div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.contagem strong {
+  font-size: clamp(1.5rem, 6vw, 2.5rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.contagem span {
+  font-size: 0.75rem;
+  color: var(--suave);
+}
+
+.data-reencontro {
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+
+.reencontro-chegou {
+  font-family: 'Caveat', cursive;
+  font-size: 1.6rem;
+}
+
+.rodape p { color: var(--suave); line-height: 1.7; }
+.rodape .assinatura { color: var(--tinta); margin-top: 0.75rem; }
+
+@media (max-width: 420px) {
+  .unidades { grid-template-columns: repeat(2, 1fr); }
+  .selo { width: 2.8rem; height: 3.2rem; font-size: 1.2rem; }
 }
 </style>
